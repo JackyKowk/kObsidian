@@ -1,0 +1,29 @@
+# ---- 本地环境与运行时 ----
+.venv/
+venv/
+env/
+data/
+vaults/
+config.yaml
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+logs/
+*.log
+
+# ---- 密钥与本地凭据 ----
+*.key
+.env
+.env.*
+!.env.example
+
+# ---- 编辑器 / 系统 ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,47 @@
+name: 缺陷报告
+description: 报告一个可复现的问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: 提交前请先搜索已有 Issue，并确认已脱敏（不要粘贴真实口令、密钥或个人数据）。
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / 提交号
+      description: 你使用的版本号或 git commit
+      placeholder: 例如 1.0.0 或 a1b2c3d
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境
+      placeholder: 例如 Windows 11 / Python 3.11.9
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: 1. 打开…… 2. 点击…… 3. 出现……
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志 / 截图（可选）
+      render: shell

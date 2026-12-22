@@ -1,0 +1,105 @@
+# kObsidian 配置示例
+# 复制为 config.yaml 后修改；也可用 `python -m kobs.cli init`
+
+server:
+  host: 127.0.0.1          # 内网部署可改 0.0.0.0，并在反向代理上做 TLS
+  port: 8989
+  base_url: http://127.0.0.1:8989   # 对外访问地址，用于生成 manifest 中的端点
+  allow_origin: []         # 需要跨域时填，例如 ["https://orchestrator.internal"]
+
+data_dir: data             # SQLite 索引/审计/日志目录（相对本目录或绝对路径）
+
+admin:
+  username: admin
+  initial_password: kobs-admin   # 仅首次启动生效；登录后请立即修改
+
+auth:
+  token_ttl_hours: 12
+  api_key_prefix: kobs_
+  secret_env: KOBS_SECRET        # 未设置时自动生成 data/secret.key
+  max_login_failures: 8
+  lockout_minutes: 10
+
+index:
+  include_ext: [.md, .markdown, .txt, .canvas]
+  exclude_dirs: [.git, .obsidian, .trash, node_modules, .venv, __pycache__]
+  max_file_bytes: 2000000
+
+git:
+  enabled: true
+  author_name: kObsidian
+  author_email: kobs@localhost
+  auto_commit: true
+  auto_pull: true
+  auto_push: true
+  interval_minutes: 15
+  default_branch: main
+
+maintenance:
+  enabled: true
+  interval_minutes: 60
+  stale_days: 180
+  checks: [broken_links, orphan_notes, empty_notes, duplicate_titles, missing_frontmatter, untagged, stale_notes]
+
+ai:
+  enabled: true
+  provider: heuristic      # heuristic（离线）| openai（任意 OpenAI 兼容端点）
+  base_url: https://api.openai.com/v1
+  model: gpt-4o-mini
+  api_key_env: KOBS_AI_KEY
+  max_chars: 6000
+  batch_size: 5
+  write_back: false        # 是否把摘要/标签写回笔记 frontmatter
+  interval_minutes: 30
+
+orchestrator:
+  enabled: true
+  webhook_url: ""          # 上层 AI 调度的事件接收地址，留空则不推送
+  webhook_secret_env: KOBS_WEBHOOK_SECRET
+  manifest_version: "1.0"
+
+# ---------------------------------------------------------------------------
+# 五节点编排：检索 → 分析 → 执行 → 审核 → 人工
+# 任何写入 / 新建 / 移动 / 删除 / 重新编排都要先过这条流水线，人工节点批准才真正生效。
+#   mode = auto   低风险且审核达标的变更自动放行（仍记全五步），其余转人工
+#   mode = strict 一律转人工，批准后才落盘
+#   mode = off    关闭闸门（不建议：等于绕过审核）
+# bypass_roles = 名单内的角色直写不走流程（仅 admin 生效，用于后台批量导入）
+# ---------------------------------------------------------------------------
+pipeline:
+  enabled: true
+  mode: auto
+  bypass_roles: [admin]
+  gate_actions: [write, create, move, delete]
+  auto_approve_max_risk: low     # low | medium | high：不超过该风险才自动放行
+  review_min_score: 60           # 审核评分低于该值直接驳回
+  max_evidence: 6                # 检索节点最多带多少条证据进分析
+
+# ---------------------------------------------------------------------------
+# Vault 登记：path 为本机真实路径，只在服务端使用；管理界面与 API 只暴露 id/别名。
+# 每个用户有自己的虚拟根（默认取 alias 为 "/" 的库），界面里永远看不到上面的真实路径。
+# ---------------------------------------------------------------------------
+vaults:
+  - id: main
+    name: 示例主库
+    path: ./vaults/main
+    alias: /
+    description: 团队的主知识库（按需替换为你自己的 Vault 目录）
+    enabled: true
+    git:
+      remote: ""           # 例：https://user:token@git.example.com/kb/main.git
+      branch: main
+      auto_commit: true
+      auto_pull: true
+      auto_push: true
+
+  # 多库示例（按需解除注释）
+  # - id: OPS
+  #   name: 运维手册
+  #   path: ./vaults/ops
+  #   alias: /ops
+  #   description: 机房、发布、值班手册
+  #   enabled: true
+  #   git:
+  #     remote: https://user:token@git.example.com/kb/ops.git
+  #     branch: main
